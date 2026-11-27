@@ -1,6 +1,6 @@
 import { resolve } from 'node:path';
 
-const webOrigins = (process.env.WEB_ORIGIN || 'http://localhost:5173').split(',').map((origin) => origin.trim()).filter(Boolean);
+const webOrigins = [...(process.env.WEB_ORIGIN || '').split(','), 'https://studylatch.vercel.app', 'http://localhost:5173'].map((origin) => origin.trim()).filter(Boolean);
 
 export const config = Object.freeze({
   port: Number(process.env.API_PORT || 3001),
