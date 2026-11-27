@@ -1,5 +1,7 @@
 # Study Latch
 
+Copyright © 2026 Hem Bahadur Raut and Bishesh Danuwar. All rights reserved. See [LICENSE](LICENSE) for the terms applying to this repository's original work.
+
 Study Latch is a React and TypeScript student portal with a Node.js API and a local SQLite database. The project uses Node.js 24 or newer because the API uses Node's built in SQLite module.
 
 ## Run locally

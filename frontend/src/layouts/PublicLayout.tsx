@@ -42,7 +42,7 @@ export default function PublicLayout() {
           <div><h4>Legal</h4><Link to="/privacy">Privacy Policy</Link><Link to="/terms">Terms and Conditions</Link></div>
           <div><h4>Account</h4><Link to="/login">Login</Link><Link to="/register">Register</Link><Link to="/forgot-password">Forgot password</Link></div>
         </div>
-        <div className="ps-wrap ps-footer-bottom"><span>&copy; {new Date().getFullYear()} {SITE.name}. All rights reserved.</span><span><Link to="/privacy">Privacy</Link> - <Link to="/terms">Terms</Link></span></div>
+        <div className="ps-wrap ps-footer-bottom"><span>&copy; {new Date().getFullYear()} {SITE.creators.join(' and ')}. All rights reserved.</span><span><Link to="/privacy">Privacy</Link> - <Link to="/terms">Terms</Link></span></div>
       </footer>
     </div>
   );
