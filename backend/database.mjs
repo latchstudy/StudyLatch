@@ -57,20 +57,20 @@ await db.exec(`
   );
   CREATE TABLE IF NOT EXISTS sessions (
     token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    expires_at INTEGER NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    expires_at BIGINT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now'))
   );
   CREATE TABLE IF NOT EXISTS password_resets (
     token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    expires_at INTEGER NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    expires_at BIGINT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now'))
   );
   CREATE TABLE IF NOT EXISTS email_verifications (
     id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE COLLATE NOCASE, name TEXT NOT NULL,
     password_hash TEXT NOT NULL, role TEXT NOT NULL CHECK(role IN ('student','professor')),
-    code_hash TEXT NOT NULL, expires_at INTEGER NOT NULL, attempts INTEGER NOT NULL DEFAULT 0,
-    created_at INTEGER NOT NULL
+    code_hash TEXT NOT NULL, expires_at BIGINT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0,
+    created_at BIGINT NOT NULL
   );
   CREATE TABLE IF NOT EXISTS email_verification_limits (
-    email TEXT PRIMARY KEY COLLATE NOCASE, window_started_at INTEGER NOT NULL,
+    email TEXT PRIMARY KEY COLLATE NOCASE, window_started_at BIGINT NOT NULL,
     send_count INTEGER NOT NULL DEFAULT 0
   );
   CREATE TABLE IF NOT EXISTS courses (
@@ -145,6 +145,15 @@ await db.exec(`CREATE TABLE IF NOT EXISTS user_details (
   data TEXT NOT NULL DEFAULT '{}'
 );`);
 
+if (pool) {
+  await db.exec(`
+    ALTER TABLE sessions ALTER COLUMN expires_at TYPE BIGINT;
+    ALTER TABLE password_resets ALTER COLUMN expires_at TYPE BIGINT;
+    ALTER TABLE email_verifications ALTER COLUMN expires_at TYPE BIGINT;
+    ALTER TABLE email_verifications ALTER COLUMN created_at TYPE BIGINT;
+    ALTER TABLE email_verification_limits ALTER COLUMN window_started_at TYPE BIGINT;
+  `);
+}
 if (process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD) {
   const email = process.env.ADMIN_EMAIL.trim().toLowerCase();
   if (!validEmail(email)) throw new Error('ADMIN_EMAIL must be a valid email address.');

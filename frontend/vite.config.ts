@@ -27,7 +27,7 @@ export default defineConfig(({ mode }) => {
       const publicPaths = ['/', '/about', '/faq', '/contact', '/privacy', '/terms']
       const entries = publicPaths.map((path) => `  <url><loc>${origin}${path}</loc></url>`).join('\n')
       const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`
-      const outDir = resolve(process.cwd(), 'dist')
+      const outDir = resolve(process.cwd(), 'dist-deploy')
       await writeFile(resolve(outDir, 'sitemap.xml'), sitemap, 'utf8')
       const robotsPath = resolve(outDir, 'robots.txt')
       const robots = await readFile(robotsPath, 'utf8')
@@ -38,6 +38,7 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react(), tailwindcss(), searchFiles],
+    build: { outDir: 'dist-deploy' },
     server: {
       proxy: { '/api': { target: 'http://127.0.0.1:3001', changeOrigin: true } },
     },
