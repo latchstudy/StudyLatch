@@ -1,61 +1,23 @@
 # Study Latch API
 
-The API uses Node.js 24, Node's built in 
-ode:sqlite` database, and browser sessions stored as hashed tokens. The database schema is created automatically on the first run.
+Node.js 24 API for the Study Latch web app. Local development uses SQLite. Set `DATABASE_URL` to use Neon PostgreSQL in deployment. The database schema is created at startup.
 
-## Start
+## Local development
 
-From the project root, copy `.env.example` to `.env`, fill the administrator values, then run 
-pm run api`. Set `API_PORT`, `DATABASE_PATH`, and `WEB_ORIGIN` in `.env` when needed. A first administrator is created only when `ADMIN_EMAIL` and `ADMIN_PASSWORD` are set. The administrator password must be at least 16 characters.
+1. Copy `.env.example` to `.env` and set `ADMIN_EMAIL` and a unique `ADMIN_PASSWORD` (at least 16 characters).
+2. Run `npm run api` from the repository root.
+3. Start the frontend separately with `npm --prefix frontend run dev`.
+
+## Free deployment
+
+The repository includes a Render Blueprint for a free API service. It uses Neon for persistent PostgreSQL storage and EmailJS for email delivery over HTTPS. Free Render services sleep when idle, so the first request after a quiet period may take longer.
+
+Set `WEB_ORIGIN` on Render to the Vercel website URL. Set `DATABASE_URL` to the Neon connection string. Set the EmailJS service ID, template ID, public key, and private key. Configure one EmailJS template with dynamic fields `{{to_email}}`, `{{subject}}`, and `{{{html_content}}}`; use the connected Gmail service as sender. Keep private keys in Render's secret settings.
+
+After Render deploys, copy its service URL into Vercel as `BACKEND_ORIGIN` (without `/api`) and redeploy Vercel.
 
 ## Routes
 
-All routes use the `/api` prefix and JSON request bodies.
+All endpoints use `/api` and JSON request bodies. Main routes include signup and email verification, login/logout, password reset, profiles, users, courses, assignments, exams, notices, enrollments, student records, and academic projects. Role checks are enforced by the API.
 
-| Method | Route | Access |
-| --- | --- | --- |
-| GET | `/health` | Public status |
-| POST | `/auth/register` | Public student/professor signup; emails a verification code |
-| POST | `/auth/verify-email` | Verify signup code and create account |
-| POST | `/auth/resend-verification` | Send a fresh signup verification code |
-| POST | `/auth/login` | Public, rate limited |
-| POST | `/auth/logout` | Current session |
-| GET | `/auth/me` | Current session |
-| GET, PATCH | `/profile` | Current account profile |
-| GET | `/dashboard/summary` | Current role dashboard counts |
-| POST | `/auth/forgot-password` | Public, rate limited |
-| POST | `/auth/reset-password` | Public reset token |
-| GET, POST | `/users` | Administrator |
-| PATCH, DELETE | `/users/:id` | Administrator |
-| GET, POST, PATCH, DELETE | `/courses` | Read signed in users, writes administrator |
-| POST | `/enrollments` | Administrator |
-| GET, POST, PATCH, DELETE | `/assignments` | Students read enrolled course assignments; professors manage their own; administrators manage all |
-| GET, POST, PATCH, DELETE | `/exams` | Signed in read; professor or administrator create; administrator edit or delete |
-| GET, POST, PATCH, DELETE | `/notices` | Signed in read; authoring role required for writes |
-| GET, POST, PATCH, DELETE | `/subjects`, `/timetable`, `/attendance`, `/notifications`, `/submissions`, `/materials`, `/study-materials`, `/events`, `/results` | Session and role protected |
-| GET | `/students` | Administrator |
-| GET, POST, PATCH | `/projects` | Students browse and join; professor or administrator publishes and manages project briefs |
-| POST | `/projects/:id/join` | Student, create a team or join with a team invite code |
-| POST | `/projects/:id/submit` | Student participant, submit or update work before the deadline |
-| PATCH | `/projects/:id/reviews/:submissionId` | Project author or administrator, score and give feedback |
-
-Account sessions last seven days. Password reset tokens last 30 minutes and are stored as hashes. Password changes invalidate active sessions. Login and registration allow ten attempts per address within 15 minutes. Requests larger than one megabyte are rejected.
-
-## Email keys
-
-The API does not need a database URL, AI key, or other external service to run locally. Password reset email delivery is optional and uses Resend. Put `RESEND_API_KEY` and a verified `EMAIL_FROM` address in the local `.env` file. Without those values, development mode prints reset links to the API console so the flow can be checked. Production should use a configured email provider and HTTPS.
-
-## Checks
-
-Run 
-pm run test:api` for API and password reset smoke checks.
-
-## Deployment limits
-
-Node currently marks its built in SQLite module experimental. This setup is self contained for local development and a single small server. For a production multi instance deployment, move to managed PostgreSQL, add deployment secrets, use HTTPS, and configure a durable email provider.
-
-## Academic project workflow
-
-A professor or administrator publishes a project brief with a future deadline and team size limit. Students join alone or join an existing team using its invite code. Team members share one submission link. The project author reviews work, assigns a score from 0 to 100, and leaves written feedback. The API checks project ownership, participant roles, team capacity, open status, and deadlines.
-
-
+Run `npm run test:api` for API smoke checks.

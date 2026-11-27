@@ -1,16 +1,56 @@
 import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
+import { Pool } from '@neondatabase/serverless';
 import { config } from './config.mjs';
 import { hashPassword, id, validEmail, validPassword } from './security.mjs';
 
-mkdirSync(dirname(config.databasePath), { recursive: true });
-export const db = new DatabaseSync(config.databasePath);
-db.exec(`
-  PRAGMA journal_mode = WAL;
-  PRAGMA foreign_keys = ON;
+const pool = process.env.DATABASE_URL ? new Pool({ connectionString: process.env.DATABASE_URL, max: 1, idleTimeoutMillis: 5000, connectionTimeoutMillis: 10000 }) : null;
+if (!pool) mkdirSync(dirname(config.databasePath), { recursive: true });
+const localDb = pool ? null : new DatabaseSync(config.databasePath);
+function postgresStatement(source) {
+  let sql = source.replace(/\bcollate\s+nocase\b/gi, '').replace(/datetime\(\s*'now'\s*\)/gi, 'CURRENT_TIMESTAMP');
+  sql = sql.replace(/datetime\(\s*([\w.]+)\s*\)/gi, '($1)::timestamp');
+  sql = sql.replace(/json_extract\(\s*(?:[A-Za-z_][A-Za-z0-9_]*\.)?payload\s*,\s*'\$\.([A-Za-z0-9_]+)'\s*\)/gi, "payload::jsonb ->> '$1'");
+  const ignore = /insert\s+or\s+ignore\s+into/i.test(sql);
+  sql = sql.replace(/insert\s+or\s+ignore\s+into/i, 'INSERT INTO');
+  let index = 0;
+  sql = sql.replace(/\?/g, () => `$${++index}`);
+  if (ignore && !/on\s+conflict/i.test(sql)) sql = `${sql} ON CONFLICT DO NOTHING`;
+  return sql;
+}
+export const db = pool ? {
+  async exec(source) {
+    for (const statement of source.split(';').map((value) => value.trim()).filter(Boolean)) await pool.query(postgresStatement(statement));
+  },
+  prepare(sql) {
+    return {
+      async get(...args) { const result = await pool.query(postgresStatement(sql), args); return result.rows[0]; },
+      async all(...args) { const result = await pool.query(postgresStatement(sql), args); return result.rows; },
+      async run(...args) { const result = await pool.query(postgresStatement(sql), args); return { changes: result.rowCount, lastInsertRowid: result.rows[0]?.id }; },
+    };
+  },
+  async batch(statements) {
+    const client = await pool.connect();
+    try { await client.query('BEGIN'); for (const { sql, args = [] } of statements) await client.query(postgresStatement(sql), args); await client.query('COMMIT'); }
+    catch (error) { await client.query('ROLLBACK'); throw error; }
+    finally { client.release(); }
+  },
+  close() { return pool.end(); },
+} : {
+  exec: (sql) => localDb.exec(sql),
+  prepare: (sql) => localDb.prepare(sql),
+  batch(statements) {
+    localDb.exec('BEGIN IMMEDIATE');
+    try { for (const { sql, args = [] } of statements) localDb.prepare(sql).run(...args); localDb.exec('COMMIT'); }
+    catch (error) { localDb.exec('ROLLBACK'); throw error; }
+  },
+  close: () => localDb.close(),
+};
+await db.exec(`
+  ${pool ? '' : 'PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;'}
   CREATE TABLE IF NOT EXISTS users (
-    id TEXT PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    id TEXT PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL UNIQUE,
     password_hash TEXT NOT NULL, role TEXT NOT NULL CHECK(role IN ('student','professor','admin')),
     status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','inactive')),
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
@@ -99,7 +139,7 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS records_kind ON records(kind);
 `);
 
-db.exec(`CREATE TABLE IF NOT EXISTS user_details (
+await db.exec(`CREATE TABLE IF NOT EXISTS user_details (
   user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
   avatar_url TEXT NOT NULL DEFAULT '',
   data TEXT NOT NULL DEFAULT '{}'
@@ -109,8 +149,8 @@ if (process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD) {
   const email = process.env.ADMIN_EMAIL.trim().toLowerCase();
   if (!validEmail(email)) throw new Error('ADMIN_EMAIL must be a valid email address.');
   if (process.env.ADMIN_PASSWORD.length < 16 || !validPassword(process.env.ADMIN_PASSWORD)) throw new Error('ADMIN_PASSWORD must contain at least 16 characters with a letter and a number.');
-  if (!db.prepare('SELECT id FROM users WHERE email=?').get(email)) {
-    db.prepare("INSERT INTO users(id,name,email,password_hash,role) VALUES(?,?,?,?, 'admin')")
+  if (!await db.prepare('SELECT id FROM users WHERE email=?').get(email)) {
+    await db.prepare("INSERT INTO users(id,name,email,password_hash,role) VALUES(?,?,?,?, 'admin')")
       .run(id(), process.env.ADMIN_NAME || 'Platform administrator', email, hashPassword(process.env.ADMIN_PASSWORD));
   }
 }

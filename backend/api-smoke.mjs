@@ -13,7 +13,7 @@ const origin = `http://127.0.0.1:${address.port}`;
 const call = (route, options = {}) => fetch(`${origin}${route}`, options);
 const signup = async (payload) => {
   let code = ''; const prior = console.info;
-  console.info = (...args) => { if (args[0] === 'Development email verification code:') code = args[2]; };
+  console.info = (...args) => { const match = args.join(' ').match(/Development email verification code:\s+\S+\s+(\d{6})/); if (match) code = match[1]; };
   try {
     const response = await call('/api/auth/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
     const result = await response.json();
