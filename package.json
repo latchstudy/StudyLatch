@@ -1,0 +1,19 @@
+{
+  "name": "student-ai",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0 <25.0.0"
+  },
+  "scripts": {
+    "api": "node --env-file-if-exists=.env backend/server.mjs",
+    "api:watch": "node --watch --env-file-if-exists=.env backend/server.mjs",
+    "test:api": "node backend/api-smoke.mjs && node backend/data-smoke.mjs && node backend/reset-smoke.mjs",
+    "build": "npm --prefix frontend run build",
+    "lint": "npm --prefix frontend run lint"
+  },
+  "dependencies": {
+    "nodemailer": "^10.6.1"
+  }
+}
