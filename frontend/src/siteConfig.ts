@@ -10,6 +10,6 @@ export const SITE = {
   email: 'latchstudy@gmail.com',
   institutionWebsite: 'https://gpkmc.edu.np',
   updated: 'November 2026',
-  description: 'Study Latch is the student and faculty workspace for G.P. Koirala Memorial College, affiliated with Tribhuvan University.',
+  description: 'Study Latch is the college learning platform for G.P. Koirala Memorial College in Kathmandu, Nepal. Manage courses, assignments, exams, study materials and campus notices in one place.',
   creators: ['Hem Bahadur Raut', 'Bishesh Danuwar'],
 };

@@ -24,7 +24,7 @@ const steps = [
 export default function LandingPage() {
   return (
     <>
-      <Seo title="Study Latch - one workspace for courses, assignments and exams" description={SITE.description} path="/" jsonLd={[{ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url || window.location.origin }, { '@context': 'https://schema.org', '@type': 'EducationalOrganization', name: SITE.institution, url: SITE.institutionWebsite, description: SITE.description, email: SITE.email, address: SITE.address, parentOrganization: { '@type': 'CollegeOrUniversity', name: SITE.affiliation } }]} />
+      <Seo title="Study Latch | College Learning Platform for G.P. Koirala Memorial College" description={SITE.description} path="/" jsonLd={[{ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url || window.location.origin }, { '@context': 'https://schema.org', '@type': 'EducationalOrganization', name: SITE.institution, url: SITE.institutionWebsite, description: SITE.description, email: SITE.email, address: SITE.address, parentOrganization: { '@type': 'CollegeOrUniversity', name: SITE.affiliation } }]} />
       <section className="ps-hero">
         <div className="ps-wrap ps-hero-grid">
           <div className="ps-hero-copy">
