@@ -84,9 +84,9 @@ export default function Directory() {
     <div className="min-h-screen bg-[#f3f6fb] px-4 py-6 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl space-y-7">
 
-        <section className="relative overflow-hidden rounded-3xl bg-[#0e2a5c] px-6 py-9 text-white shadow-lg sm:px-10 sm:py-12">
-          <img src="/campus-building.jpg" alt="" className="absolute inset-0 h-full w-full object-cover opacity-35" />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0b2150]/95 via-[#0e2a5c]/75 to-[#0e2a5c]/35" />
+        <section className="relative overflow-hidden rounded-3xl bg-[#0f766e] px-6 py-5 text-white shadow-lg sm:px-8 sm:py-7">
+          <img src="/campus-building.jpg" alt="" className="absolute inset-0 h-full w-full object-cover opacity-65" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#123b4a]/75 via-[#0f766e]/45 to-[#0f766e]/15" />
 
           <div className="relative z-10 max-w-2xl">
             <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-sm font-medium">
@@ -94,11 +94,11 @@ export default function Directory() {
               StudyLatch Community
             </div>
 
-            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+            <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
               People Directory
             </h1>
 
-            <p className="mt-3 max-w-xl text-sm leading-6 text-white/80 sm:text-base">
+            <p className="mt-2 max-w-xl text-sm leading-6 text-white/95">
               Discover students and professors, explore their interests,
               and connect with your college community.
             </p>
@@ -308,5 +308,6 @@ export default function Directory() {
     </div>
   );
 }
+
 
 
