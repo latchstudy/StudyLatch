@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import Sidebar from '../components/layout/Sidebar';
 import TopNavbar from '../components/layout/TopNavbar';
@@ -10,6 +10,7 @@ const adminNavItems = [
   { label: 'Students', path: '/admin/students', icon: 'GraduationCap' },
   { label: 'Professors', path: '/admin/professors', icon: 'UserCog' },
   { label: 'Courses', path: '/admin/courses', icon: 'BookOpen' },
+  { label: 'People', path: '/people', icon: 'Users' },
   { label: 'Settings', path: '/admin/settings', icon: 'Settings' },
 ];
 
@@ -33,5 +34,6 @@ export default function AdminLayout() {
     </div>
   );
 }
+
 
 

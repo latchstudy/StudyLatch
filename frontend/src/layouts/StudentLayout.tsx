@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 
 import Sidebar from '../components/layout/Sidebar';
@@ -52,6 +52,11 @@ const studentNavItems = [
   },
   {
     label: 'Profile',
+    path: '/people',
+    icon: 'Users',
+  },
+  {
+    label: 'Profile',
     path: '/student/profile',
     icon: 'User',
   },
@@ -93,5 +98,6 @@ export default function StudentLayout() {
     </div>
   );
 }
+
 
 

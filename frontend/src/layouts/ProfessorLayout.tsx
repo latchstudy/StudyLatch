@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import Sidebar from '../components/layout/Sidebar';
 import TopNavbar from '../components/layout/TopNavbar';
@@ -14,6 +14,7 @@ const professorNavItems = [
   { label: 'Study Materials', path: '/professor/study-materials', icon: 'FolderOpen' },
   { label: 'Sports & Events', path: '/professor/events', icon: 'Trophy' },
   { label: 'Results', path: '/professor/results', icon: 'BarChart3' },
+  { label: 'People', path: '/people', icon: 'Users' },
   { label: 'Profile', path: '/professor/profile', icon: 'User' },
 ];
 
@@ -37,5 +38,6 @@ export default function ProfessorLayout() {
     </div>
   );
 }
+
 
 

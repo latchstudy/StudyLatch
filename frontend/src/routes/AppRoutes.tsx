@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+﻿import { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 
 import { useAuth } from '../hooks/useAuth';
@@ -62,10 +62,12 @@ const AdminCourses = lazy(() => import('../pages/admin/Courses'));
 const AdminSettings = lazy(() => import('../pages/admin/Settings'));
 
 /* Common pages */
+const PeopleDirectory = lazy(() => import('../pages/people/Directory'));
+const PeopleProfile = lazy(() => import('../pages/people/Profile'));
 const NotFound = lazy(() => import('../pages/common/NotFound'));
 
 /* ============================================================
-   Protected Route — redirects to login if unauthorized
+   Protected Route â€” redirects to login if unauthorized
    ============================================================ */
 
 function ProtectedRoute({
@@ -77,7 +79,7 @@ function ProtectedRoute({
 }) {
   const { isAuthenticated, role, isLoading } = useAuth();
 
-  if (isLoading) return <div className="min-h-screen grid place-items-center text-[#047857]">Loading your workspace…</div>;
+  if (isLoading) return <div className="min-h-screen grid place-items-center text-[#047857]">Loading your workspaceâ€¦</div>;
 
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
@@ -98,7 +100,7 @@ export default function AppRoutes() {
   const { isAuthenticated, role } = useAuth();
 
   return (
-    <Suspense fallback={<div className="min-h-screen grid place-items-center text-[#047857]">Loading your page…</div>}>
+    <Suspense fallback={<div className="min-h-screen grid place-items-center text-[#047857]">Loading your pageâ€¦</div>}>
     <Routes>
 
       {/* ======================================================
@@ -154,6 +156,9 @@ export default function AppRoutes() {
           </ProtectedRoute>
         }
       >
+
+        <Route path="/people" element={<PeopleDirectory />} />
+        <Route path="/people/:id" element={<PeopleProfile />} />
 
         <Route
           path="/student/dashboard"
@@ -238,6 +243,9 @@ export default function AppRoutes() {
         }
       >
 
+        <Route path="/people" element={<PeopleDirectory />} />
+        <Route path="/people/:id" element={<PeopleProfile />} />
+
         <Route
           path="/professor/dashboard"
           element={<ProfessorDashboard />}
@@ -317,6 +325,9 @@ export default function AppRoutes() {
         }
       >
 
+        <Route path="/people" element={<PeopleDirectory />} />
+        <Route path="/people/:id" element={<PeopleProfile />} />
+
         <Route
           path="/admin/dashboard"
           element={<AdminDashboard />}
@@ -379,5 +390,7 @@ export default function AppRoutes() {
     </Suspense>
   );
 }
+
+
 
 
