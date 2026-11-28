@@ -51,7 +51,7 @@ const studentNavItems = [
     icon: 'Trophy',
   },
   {
-    label: 'Profile',
+    label: 'People',
     path: '/people',
     icon: 'Users',
   },
@@ -98,6 +98,8 @@ export default function StudentLayout() {
     </div>
   );
 }
+
+
 
 
 

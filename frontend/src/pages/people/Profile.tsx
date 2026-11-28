@@ -276,41 +276,44 @@ export default function PeopleProfile() {
             )}
           </div>
 
-          <aside className="space-y-5">
-            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h2 className="text-base font-bold text-slate-900">Profile information</h2>
+          <aside className="space-y-4">
+            <section className="overflow-hidden rounded-2xl border border-teal-100 bg-white shadow-sm">
+              <div className="bg-gradient-to-r from-teal-800 to-[#123b4a] px-5 py-4 text-white">
+                <p className="text-xs font-semibold uppercase tracking-widest text-teal-100">Member details</p>
+                <h2 className="mt-1 text-base font-bold">Profile information</h2>
+              </div>
 
-              <div className="mt-5 space-y-5">
+              <div className="space-y-4 bg-gradient-to-b from-teal-50/70 to-white p-5">
                 {isProfessor ? (
                   <>
                     <div className="flex gap-3">
-                      <BriefcaseBusiness className="mt-0.5 shrink-0 text-slate-400" size={19} />
+                      <BriefcaseBusiness className="mt-0.5 shrink-0 text-teal-700" size={19} />
                       <div>
-                        <p className="text-xs font-medium uppercase tracking-wide text-slate-400">Department</p>
+                        <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Department</p>
                         <p className="mt-1 text-sm font-semibold text-slate-800">{person.department || 'Not provided'}</p>
                       </div>
                     </div>
                     <div className="flex gap-3">
-                      <Award className="mt-0.5 shrink-0 text-slate-400" size={19} />
+                      <Award className="mt-0.5 shrink-0 text-teal-700" size={19} />
                       <div>
-                        <p className="text-xs font-medium uppercase tracking-wide text-slate-400">Designation</p>
+                        <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Designation</p>
                         <p className="mt-1 text-sm font-semibold text-slate-800">{person.designation || 'Not provided'}</p>
                       </div>
                     </div>
                     {person.office && (
                       <div className="flex gap-3">
-                        <MapPin className="mt-0.5 shrink-0 text-slate-400" size={19} />
+                        <MapPin className="mt-0.5 shrink-0 text-teal-700" size={19} />
                         <div>
-                          <p className="text-xs font-medium uppercase tracking-wide text-slate-400">Office</p>
+                          <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Office</p>
                           <p className="mt-1 text-sm font-semibold text-slate-800">{person.office}</p>
                         </div>
                       </div>
                     )}
                     {person.officeHours && (
                       <div className="flex gap-3">
-                        <Clock className="mt-0.5 shrink-0 text-slate-400" size={19} />
+                        <Clock className="mt-0.5 shrink-0 text-teal-700" size={19} />
                         <div>
-                          <p className="text-xs font-medium uppercase tracking-wide text-slate-400">Office Hours</p>
+                          <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Office Hours</p>
                           <p className="mt-1 whitespace-pre-wrap text-sm font-semibold text-slate-800">{person.officeHours}</p>
                         </div>
                       </div>
@@ -319,16 +322,16 @@ export default function PeopleProfile() {
                 ) : (
                   <>
                     <div className="flex gap-3">
-                      <GraduationCap className="mt-0.5 shrink-0 text-slate-400" size={19} />
+                      <GraduationCap className="mt-0.5 shrink-0 text-teal-700" size={19} />
                       <div>
-                        <p className="text-xs font-medium uppercase tracking-wide text-slate-400">Program</p>
+                        <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Program</p>
                         <p className="mt-1 text-sm font-semibold text-slate-800">{person.program || 'Not provided'}</p>
                       </div>
                     </div>
                     <div className="flex gap-3">
-                      <BookOpen className="mt-0.5 shrink-0 text-slate-400" size={19} />
+                      <BookOpen className="mt-0.5 shrink-0 text-teal-700" size={19} />
                       <div>
-                        <p className="text-xs font-medium uppercase tracking-wide text-slate-400">Semester</p>
+                        <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Semester</p>
                         <p className="mt-1 text-sm font-semibold text-slate-800">{person.semester || 'Not provided'}</p>
                       </div>
                     </div>
@@ -337,17 +340,44 @@ export default function PeopleProfile() {
               </div>
             </section>
 
-            <div className="rounded-2xl border border-blue-100 bg-blue-50 p-5">
-              <div className="flex items-center gap-2 text-blue-800">
+            {links.length > 0 && (
+              <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <h3 className="text-sm font-bold text-slate-900">Connect with {person.name.split(' ')[0]}</h3>
+                <p className="mt-1 text-xs text-slate-500">Explore their professional links.</p>
+                <div className="mt-4 space-y-2">
+                  {links.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <a
+                        key={item.label}
+                        href={item.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50 px-3 py-3 text-sm font-semibold text-slate-700 transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-800"
+                      >
+                        <span className="flex items-center gap-2">
+                          <Icon size={17} />
+                          {item.label}
+                        </span>
+                        <ExternalLink size={14} />
+                      </a>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
+
+            <div className="rounded-2xl border border-teal-100 bg-gradient-to-br from-teal-50 to-cyan-50 p-5">
+              <div className="flex items-center gap-2 text-teal-900">
                 <GraduationCap size={19} />
                 <h3 className="text-sm font-bold">StudyLatch Community</h3>
               </div>
-              <p className="mt-2 text-sm leading-6 text-blue-700">
-                Discover more members of your college community in the People Directory.
+              <p className="mt-2 text-sm leading-6 text-teal-800">
+                Discover students and faculty members from your college community.
               </p>
               <Link
                 to="/people"
-                className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-blue-800 hover:underline"
+                className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-teal-900 hover:underline"
               >
                 Explore people <ExternalLink size={14} />
               </Link>
@@ -358,6 +388,7 @@ export default function PeopleProfile() {
     </div>
   );
 }
+
 
 
 
