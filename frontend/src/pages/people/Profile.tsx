@@ -115,7 +115,7 @@ export default function PeopleProfile() {
         </p>
         <Link
           to="/people"
-          className="mt-6 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700"
+          className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#0e2a5c] px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700"
         >
           <ArrowLeft size={17} />
           Back to People
@@ -127,40 +127,41 @@ export default function PeopleProfile() {
   const isProfessor = person.role === 'professor';
 
   return (
-    <div className="min-h-screen bg-slate-50 px-4 py-6 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#f3f6fb] px-4 py-6 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-5xl space-y-5">
 
         <Link
           to="/people"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 transition hover:text-blue-700"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 transition hover:text-[#0e2a5c]"
         >
           <ArrowLeft size={17} />
           Back to People Directory
         </Link>
 
         <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-          <div className="relative h-44 bg-gradient-to-r from-indigo-700 via-blue-600 to-sky-500 sm:h-60">
-            {person.coverUrl && (
+          <div className="relative h-44 overflow-hidden bg-[#0e2a5c] sm:h-56">
+            {(
+
               <img
-                src={person.coverUrl}
+                src={person.coverUrl || '/campus-building.jpg'}
                 alt=""
                 className="h-full w-full object-cover"
               />
             )}
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/30 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#0b2150]/70 via-[#0e2a5c]/25 to-transparent" />
           </div>
 
-          <div className="px-5 pb-7 sm:px-9">
-            <div className="-mt-14 flex flex-col gap-4 sm:-mt-16 sm:flex-row sm:items-end sm:justify-between">
-              <div className="flex items-end gap-4">
+          <div className="relative z-10 px-5 pb-7 pt-5 sm:px-9">
+            <div className="mt-0 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+              <div className="flex items-start gap-4">
                 {person.avatarUrl ? (
                   <img
                     src={person.avatarUrl}
                     alt={person.name}
-                    className="h-28 w-28 rounded-3xl border-4 border-white bg-white object-cover shadow-md sm:h-32 sm:w-32"
+                    className="h-28 w-28 rounded-2xl border-4 border-white bg-white object-cover shadow-md sm:h-32 sm:w-32"
                   />
                 ) : (
-                  <div className="flex h-28 w-28 items-center justify-center rounded-3xl border-4 border-white bg-blue-600 text-3xl font-bold text-white shadow-md sm:h-32 sm:w-32">
+                  <div className="flex h-28 w-28 items-center justify-center rounded-2xl border-4 border-white bg-blue-600 text-3xl font-bold text-white shadow-md sm:h-32 sm:w-32">
                     {initials(person.name)}
                   </div>
                 )}
@@ -168,8 +169,8 @@ export default function PeopleProfile() {
 
               <span className={`mb-2 inline-flex w-fit items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ${
                 isProfessor
-                  ? 'bg-violet-100 text-violet-700'
-                  : 'bg-blue-100 text-blue-700'
+                  ? 'bg-[#e8eefb] text-[#0e2a5c]'
+                  : 'bg-[#fff1cc] text-[#0b2150]'
               }`}>
                 {isProfessor ? <BriefcaseBusiness size={16} /> : <GraduationCap size={17} />}
                 {isProfessor ? 'Professor' : 'Student'}
@@ -197,7 +198,7 @@ export default function PeopleProfile() {
                         href={item.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
+                        className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:border-blue-300 hover:bg-blue-50 hover:text-[#0e2a5c]"
                       >
                         <Icon size={17} />
                         {item.label}
@@ -357,6 +358,7 @@ export default function PeopleProfile() {
     </div>
   );
 }
+
 
 
 

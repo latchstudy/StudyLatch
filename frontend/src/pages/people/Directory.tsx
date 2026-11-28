@@ -81,14 +81,14 @@ export default function Directory() {
     name.split(' ').filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
 
   return (
-    <div className="min-h-screen bg-slate-50 px-4 py-6 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#f3f6fb] px-4 py-6 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl space-y-7">
 
-        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-700 via-blue-700 to-sky-600 px-6 py-9 text-white shadow-lg sm:px-10 sm:py-12">
-          <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
-          <div className="pointer-events-none absolute -bottom-32 right-1/3 h-64 w-64 rounded-full bg-sky-300/20 blur-3xl" />
+        <section className="relative overflow-hidden rounded-3xl bg-[#0e2a5c] px-6 py-9 text-white shadow-lg sm:px-10 sm:py-12">
+          <img src="/campus-building.jpg" alt="" className="absolute inset-0 h-full w-full object-cover opacity-35" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0b2150]/95 via-[#0e2a5c]/75 to-[#0e2a5c]/35" />
 
-          <div className="relative max-w-2xl">
+          <div className="relative z-10 max-w-2xl">
             <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-sm font-medium">
               <Users size={16} />
               StudyLatch Community
@@ -98,7 +98,7 @@ export default function Directory() {
               People Directory
             </h1>
 
-            <p className="mt-3 max-w-xl text-sm leading-6 text-blue-100 sm:text-base">
+            <p className="mt-3 max-w-xl text-sm leading-6 text-white/80 sm:text-base">
               Discover students and professors, explore their interests,
               and connect with your college community.
             </p>
@@ -108,21 +108,21 @@ export default function Directory() {
                 <Users size={19} />
                 <div>
                   <div className="text-xl font-bold">{people.length}</div>
-                  <div className="text-xs text-blue-100">People</div>
+                  <div className="text-xs text-white/80">People</div>
                 </div>
               </div>
               <div className="flex items-center gap-2 rounded-xl bg-white/15 px-4 py-3 backdrop-blur">
                 <GraduationCap size={20} />
                 <div>
                   <div className="text-xl font-bold">{students}</div>
-                  <div className="text-xs text-blue-100">Students</div>
+                  <div className="text-xs text-white/80">Students</div>
                 </div>
               </div>
               <div className="flex items-center gap-2 rounded-xl bg-white/15 px-4 py-3 backdrop-blur">
                 <BriefcaseBusiness size={19} />
                 <div>
                   <div className="text-xl font-bold">{professors}</div>
-                  <div className="text-xs text-blue-100">Professors</div>
+                  <div className="text-xs text-white/80">Professors</div>
                 </div>
               </div>
             </div>
@@ -144,7 +144,7 @@ export default function Directory() {
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Search name, course, department, skills..."
-                className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-11 pr-4 text-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
+                className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-11 pr-4 text-sm outline-none transition focus:border-[#1b3f86] focus:ring-4 focus:ring-[#e8eefb]"
               />
             </div>
           </div>
@@ -160,12 +160,12 @@ export default function Directory() {
                 onClick={() => setFilter(item.value)}
                 className={`rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
                   filter === item.value
-                    ? 'bg-blue-600 text-white shadow-md shadow-blue-200'
-                    : 'border border-slate-200 bg-white text-slate-600 hover:border-blue-300 hover:text-blue-700'
+                    ? 'bg-[#fbbf24] text-[#0b2150] shadow-md shadow-amber-200'
+                    : 'border border-slate-200 bg-white text-slate-600 hover:border-[#cbd5e1] hover:text-[#0e2a5c]'
                 }`}
               >
                 {item.label}
-                <span className={`ml-2 ${filter === item.value ? 'text-blue-100' : 'text-slate-400'}`}>
+                <span className={`ml-2 ${filter === item.value ? 'text-white/80' : 'text-slate-400'}`}>
                   {item.count}
                 </span>
               </button>
@@ -176,7 +176,7 @@ export default function Directory() {
         {loading && (
           <div className="flex min-h-56 items-center justify-center rounded-2xl border border-slate-200 bg-white">
             <div className="text-center">
-              <RefreshCw className="mx-auto animate-spin text-blue-600" size={28} />
+              <RefreshCw className="mx-auto animate-spin text-[#0e2a5c]" size={28} />
               <p className="mt-3 text-sm text-slate-500">Loading people...</p>
             </div>
           </div>
@@ -208,7 +208,7 @@ export default function Directory() {
             {search && (
               <button
                 onClick={() => setSearch('')}
-                className="mt-4 text-sm font-semibold text-blue-600 hover:underline"
+                className="mt-4 text-sm font-semibold text-[#0e2a5c] hover:underline"
               >
                 Clear search
               </button>
@@ -228,20 +228,20 @@ export default function Directory() {
               {filteredPeople.map((person) => (
                 <article
                   key={person.id}
-                  className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl"
+                  className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:border-[#fbbf24] hover:shadow-xl"
                 >
-                  <div className="relative h-28 overflow-hidden bg-gradient-to-r from-blue-100 via-indigo-100 to-sky-100">
-                    {person.coverUrl && (
+                  <div className="relative h-28 overflow-hidden bg-[#0e2a5c]">
+                    {(
                       <img
-                        src={person.coverUrl}
+                        src={person.coverUrl || '/campus-building.jpg'}
                         alt=""
                         className="h-full w-full object-cover"
                       />
                     )}
                     <span className={`absolute right-4 top-4 rounded-full px-3 py-1 text-xs font-semibold ${
                       person.role === 'professor'
-                        ? 'bg-violet-100 text-violet-700'
-                        : 'bg-blue-100 text-blue-700'
+                        ? 'bg-[#e8eefb] text-[#0e2a5c]'
+                        : 'bg-[#fff1cc] text-[#0b2150]'
                     }`}>
                       {person.role === 'professor' ? 'Professor' : 'Student'}
                     </span>
@@ -256,7 +256,7 @@ export default function Directory() {
                           className="h-20 w-20 rounded-2xl border-4 border-white bg-white object-cover shadow-sm"
                         />
                       ) : (
-                        <div className="flex h-20 w-20 items-center justify-center rounded-2xl border-4 border-white bg-blue-600 text-xl font-bold text-white shadow-sm">
+                        <div className="flex h-20 w-20 items-center justify-center rounded-2xl border-4 border-white bg-[#0e2a5c] text-xl font-bold text-white shadow-sm">
                           {initials(person.name)}
                         </div>
                       )}
@@ -283,7 +283,7 @@ export default function Directory() {
                     {person.skills && (
                       <div className="mt-3 flex flex-wrap gap-1.5">
                         {person.skills.split(',').map((skill) => skill.trim()).filter(Boolean).slice(0, 3).map((skill) => (
-                          <span key={skill} className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
+                          <span key={skill} className="rounded-lg bg-[#e8eefb] px-2.5 py-1 text-xs font-medium text-[#0e2a5c]">
                             {skill}
                           </span>
                         ))}
@@ -292,7 +292,7 @@ export default function Directory() {
 
                     <Link
                       to={`/people/${encodeURIComponent(person.id)}`}
-                      className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm font-semibold text-blue-700 transition hover:border-blue-600 hover:bg-blue-600 hover:text-white"
+                      className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-[#e4e9f2] bg-[#fff1cc] px-4 py-3 text-sm font-semibold text-[#0b2150] transition hover:border-[#0e2a5c] hover:bg-[#0e2a5c] hover:text-white"
                     >
                       <UserRound size={17} />
                       View Profile
@@ -308,3 +308,4 @@ export default function Directory() {
     </div>
   );
 }
+
