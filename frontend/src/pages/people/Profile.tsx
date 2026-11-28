@@ -151,8 +151,8 @@ export default function PeopleProfile() {
             <div className="absolute inset-0 bg-gradient-to-r from-[#0b2150]/70 via-[#0e2a5c]/25 to-transparent" />
           </div>
 
-          <div className="relative z-10 px-5 pb-7 pt-5 sm:px-9">
-            <div className="mt-0 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div className="relative z-20 px-5 pb-7 pt-5 sm:px-9">
+            <div className="relative z-30 -mt-16 flex flex-col gap-4 sm:-mt-20 sm:flex-row sm:items-start sm:justify-between">
               <div className="flex items-start gap-4">
                 {person.avatarUrl ? (
                   <img
@@ -358,6 +358,7 @@ export default function PeopleProfile() {
     </div>
   );
 }
+
 
 
 

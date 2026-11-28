@@ -248,7 +248,7 @@ export default function Directory() {
                   </div>
 
                   <div className="px-5 pb-5">
-                    <div className="-mt-10 mb-3 flex items-end justify-between">
+                    <div className="relative z-20 -mt-10 mb-3 flex items-end justify-between">
                       {person.avatarUrl ? (
                         <img
                           src={person.avatarUrl}
@@ -308,4 +308,5 @@ export default function Directory() {
     </div>
   );
 }
+
 
