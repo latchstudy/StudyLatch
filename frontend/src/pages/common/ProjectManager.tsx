@@ -6,6 +6,16 @@ type Submission = { id: string; teamName: string; submittedBy: string; submissio
 type Project = { id: string; title: string; description: string; requirements: string; due_at: string; max_team_size: number; status: string; participantCount: number; submissions: Submission[] };
 const blank = { title: '', description: '', requirements: '', dueAt: '', maxTeamSize: 1 };
 
+async function readResponse(response: Response) {
+  const contentType = response.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    throw new Error(response.status === 404
+      ? 'The project API route is missing from this deployment. Redeploy the latest site and API changes.'
+      : 'The server returned an unexpected response. Please try again or contact support.');
+  }
+  return response.json();
+}
+
 export default function ProjectManager({ role }: { role: 'professor' | 'admin' }) {
   const [items, setItems] = useState<Project[]>([]);
   const [error, setError] = useState('');
@@ -16,7 +26,7 @@ export default function ProjectManager({ role }: { role: 'professor' | 'admin' }
 
   async function load() {
     const r = await fetch('/api/projects', { credentials: 'include' });
-    const x = await r.json();
+    const x = await readResponse(r);
     if (!r.ok) throw new Error(x.error || 'Unable to load project briefs.');
     setItems(x.items);
   }
@@ -58,7 +68,7 @@ export default function ProjectManager({ role }: { role: 'professor' | 'admin' }
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(form),
       });
-      const x = await r.json();
+      const x = await readResponse(r);
       if (!r.ok) throw new Error(x.error || (isEditing ? 'Unable to update project.' : 'Unable to publish project.'));
 
       setForm(blank);
@@ -78,7 +88,7 @@ export default function ProjectManager({ role }: { role: 'professor' | 'admin' }
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ status }),
       });
-      const x = await r.json();
+      const x = await readResponse(r);
       if (!r.ok) throw new Error(x.error || 'Unable to update project.');
       await load();
     } catch (e) {
@@ -95,7 +105,7 @@ export default function ProjectManager({ role }: { role: 'professor' | 'admin' }
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ score: Number(it?.score), feedback: it?.feedback || '' }),
       });
-      const x = await r.json();
+      const x = await readResponse(r);
       if (!r.ok) throw new Error(x.error || 'Unable to save feedback.');
       setMessage('Review saved and shared with the student.');
       await load();
