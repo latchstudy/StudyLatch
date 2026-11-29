@@ -4,7 +4,6 @@
   "outputDirectory": "frontend/dist-deploy",
   "installCommand": "npm ci && npm --prefix frontend ci",
   "rewrites": [
-    { "source": "/api/:path*", "destination": "/functions/api" },
     { "source": "/:path((?!api/).*)", "destination": "/index.html" }
   ]
 }
