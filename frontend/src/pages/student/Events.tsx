@@ -7,6 +7,15 @@ import { formatDate } from '../../utils/helpers';
 
 type Ev = { id: string; title: string; description: string; eventType: string; date: string; time: string; venue: string; maxParticipants?: number; registeredCount: number; registered: boolean };
 
+async function readResponse(response: Response) {
+  if (!(response.headers.get('content-type') || '').includes('application/json')) {
+    throw new Error(response.status === 404
+      ? 'The event registration API is missing from this deployment. Please try again after the site is updated.'
+      : 'The server returned an unexpected response. Please try again.');
+  }
+  return response.json();
+}
+
 export default function Events() {
   const { toasts, showToast, removeToast } = useToast();
   const [items, setItems] = useState<Ev[]>([]);
@@ -15,14 +24,14 @@ export default function Events() {
   const [busy, setBusy] = useState('');
 
   const load = useCallback(async () => {
-    try { const r = await fetch('/api/events', { credentials: 'include' }); const v = await r.json(); if (!r.ok) throw new Error(v.error || 'Unable to load events.'); setItems(v.items || []); }
+    try { const r = await fetch('/api/events', { credentials: 'include' }); const v = await readResponse(r); if (!r.ok) throw new Error(v.error || 'Unable to load events.'); setItems(v.items || []); }
     catch (e) { showToast('error', e instanceof Error ? e.message : 'Unable to load events.'); }
   }, [showToast]);
   useEffect(() => { load(); }, [load]);
 
   const toggle = async (id: string) => {
     setBusy(id);
-    try { const r = await fetch(`/api/events/${id}/register`, { method: 'POST', credentials: 'include' }); const v = await r.json(); if (!r.ok) throw new Error(v.error || 'Unable to update.'); showToast('success', v.registered ? 'Registered' : 'Registration cancelled'); await load(); }
+    try { const r = await fetch(`/api/events/${id}/register`, { method: 'POST', credentials: 'include' }); const v = await readResponse(r); if (!r.ok) throw new Error(v.error || 'Unable to update.'); showToast('success', v.registered ? 'Registered' : 'Registration cancelled'); await load(); }
     catch (e) { showToast('error', e instanceof Error ? e.message : 'Unable to update.'); }
     finally { setBusy(''); }
   };
