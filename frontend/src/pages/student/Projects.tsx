@@ -5,6 +5,15 @@ import { Banner, CopyCode, daysLeft, fmtDate } from '../../components/projectUi'
 
 type Project = { id: string; title: string; description: string; requirements: string; due_at: string; max_team_size: number; status: string; professorName: string; participantCount: number; joined: boolean; team?: { name: string; inviteCode: string } | null; submission?: { status: string; score: number | null; feedback: string } | null };
 
+async function responseJson(response: Response) {
+  if (!(response.headers.get('content-type') || '').includes('application/json')) {
+    throw new Error(response.status === 404
+      ? 'Project actions are unavailable in this deployment. Please refresh after the site update.'
+      : 'The server returned an unexpected response. Please try again.');
+  }
+  return response.json();
+}
+
 export default function StudentProjects() {
   const [items, setItems] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
@@ -12,14 +21,14 @@ export default function StudentProjects() {
   const [error, setError] = useState('');
   const [filter, setFilter] = useState('all');
 
-  const load = () => fetch('/api/projects', { credentials: 'include' }).then(async (r) => { const x = await r.json(); if (!r.ok) throw new Error(x.error || 'Unable to load projects.'); setItems(x.items); }).catch((e) => setError(e instanceof Error ? e.message : 'Unable to load projects.')).finally(() => setLoading(false));
+  const load = () => fetch('/api/projects', { credentials: 'include' }).then(async (r) => { const x = await responseJson(r); if (!r.ok) throw new Error(x.error || 'Unable to load projects.'); setItems(x.items); }).catch((e) => setError(e instanceof Error ? e.message : 'Unable to load projects.')).finally(() => setLoading(false));
   useEffect(() => { void load(); }, []);
 
   async function join(id: string, code?: string) {
     setError(''); setMessage('');
     try {
-      const r = await fetch(`/api/projects/${id}/join`, { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json' }, body: JSON.stringify(code ? { inviteCode: code } : {}) });
-      const x = await r.json();
+      const r = await fetch(`/api/projects/join?projectId=${encodeURIComponent(id)}`, { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json' }, body: JSON.stringify(code ? { inviteCode: code } : {}) });
+      const x = await responseJson(r);
       if (!r.ok) throw new Error(x.error || 'Unable to join this project.');
       setMessage(`You joined ${x.team.name}. Team invite code: ${x.team.inviteCode}`);
       await load();

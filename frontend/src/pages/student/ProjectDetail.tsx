@@ -5,6 +5,13 @@ import { CopyCode, daysLeft } from '../../components/projectUi';
 
 type Project = { id: string; title: string; description: string; requirements: string; due_at: string; max_team_size: number; status: string; professorName: string; participantCount: number; joined: boolean; team?: { name: string; inviteCode: string; members?: { id: string; name: string }[] } | null; submission?: { submissionUrl: string; notes: string; status: string; score: number | null; feedback: string } | null };
 
+async function responseJson(response: Response) {
+  if (!(response.headers.get('content-type') || '').includes('application/json')) {
+    throw new Error(response.status === 404 ? 'Project actions are unavailable in this deployment. Please refresh after the site update.' : 'The server returned an unexpected response. Please try again.');
+  }
+  return response.json();
+}
+
 export default function StudentProjectDetail() {
   const { id } = useParams();
   const [data, setData] = useState<Project | null>(null);
@@ -15,7 +22,7 @@ export default function StudentProjectDetail() {
 
   async function load() {
     const r = await fetch(`/api/projects/${id}`, { credentials: 'include' });
-    const x = await r.json();
+    const x = await responseJson(r);
     if (!r.ok) throw new Error(x.error || 'Unable to load project.');
     setData(x.item); setUrl(x.item.submission?.submissionUrl || ''); setNotes(x.item.submission?.notes || '');
   }
@@ -24,8 +31,8 @@ export default function StudentProjectDetail() {
   async function join() {
     setError('');
     try {
-      const r = await fetch(`/api/projects/${id}/join`, { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json' }, body: JSON.stringify({}) });
-      const x = await r.json();
+      const r = await fetch(`/api/projects/join?projectId=${encodeURIComponent(id || '')}`, { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json' }, body: JSON.stringify({}) });
+      const x = await responseJson(r);
       if (!r.ok) throw new Error(x.error || 'Unable to join.');
       setMessage(`You joined ${x.team.name}. Share the team code with classmates.`);
       await load();
@@ -35,7 +42,7 @@ export default function StudentProjectDetail() {
     ev.preventDefault(); setError(''); setMessage('');
     try {
       const r = await fetch(`/api/projects/${id}/submit`, { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ submissionUrl: url, notes }) });
-      const x = await r.json();
+      const x = await responseJson(r);
       if (!r.ok) throw new Error(x.error || 'Unable to submit.');
       setMessage('Your work has been submitted. You can update it before the deadline.');
       await load();

@@ -458,17 +458,19 @@ const api = createServer(async (req, res) => {
       if(user.role==='student'&&result.team)result.team.members=await db.prepare('SELECT u.id,u.name FROM academic_project_members m JOIN users u ON u.id=m.user_id WHERE m.team_id=? ORDER BY m.joined_at').all(result.team.id);
       return json(res,200,{item:result});
     }
-    if (type === 'projects' && itemId && parts[3] === 'join' && req.method === 'POST') {
+    if (type === 'projects' && ((itemId && parts[3] === 'join') || itemId === 'join') && req.method === 'POST') {
       if(user.role!=='student')return json(res,403,{error:'Student access required.'});
-      const project=await db.prepare("SELECT * FROM academic_projects WHERE id=? AND status='open'").get(itemId);
+      const projectId = itemId === 'join' ? String(url.searchParams.get('projectId') || '') : itemId;
+      if (!projectId) return json(res,400,{error:'Choose a project to join.'});
+      const project=await db.prepare("SELECT * FROM academic_projects WHERE id=? AND status='open'").get(projectId);
       if(!project||new Date(project.due_at).getTime()<=Date.now())return json(res,400,{error:'This project is closed for new participants.'});
-      if(await db.prepare('SELECT 1 FROM academic_project_members WHERE project_id=? AND user_id=?').get(itemId,user.id))return json(res,409,{error:'You already joined this project.'});
+      if(await db.prepare('SELECT 1 FROM academic_project_members WHERE project_id=? AND user_id=?').get(projectId,user.id))return json(res,409,{error:'You already joined this project.'});
       const input=await body(req);let team;
-      if(input.inviteCode){team=await db.prepare('SELECT * FROM academic_project_teams WHERE project_id=? AND invite_code=?').get(itemId,String(input.inviteCode).trim());if(!team)return json(res,404,{error:'That team invitation was not found.'});}
-      else{const teamId=id();const teamName=String(input.teamName||`${user.name} study team`).trim().slice(0,80);const inviteCode=token().slice(0,10).toUpperCase();await db.prepare('INSERT INTO academic_project_teams(id,project_id,name,invite_code,created_by) VALUES(?,?,?,?,?)').run(teamId,itemId,teamName,inviteCode,user.id);team=await db.prepare('SELECT * FROM academic_project_teams WHERE id=?').get(teamId);}
+      if(input.inviteCode){team=await db.prepare('SELECT * FROM academic_project_teams WHERE project_id=? AND invite_code=?').get(projectId,String(input.inviteCode).trim());if(!team)return json(res,404,{error:'That team invitation was not found.'});}
+      else{const teamId=id();const teamName=String(input.teamName||`${user.name} study team`).trim().slice(0,80);const inviteCode=token().slice(0,10).toUpperCase();await db.prepare('INSERT INTO academic_project_teams(id,project_id,name,invite_code,created_by) VALUES(?,?,?,?,?)').run(teamId,projectId,teamName,inviteCode,user.id);team=await db.prepare('SELECT * FROM academic_project_teams WHERE id=?').get(teamId);}
       const size=Number((await db.prepare('SELECT COUNT(*) AS count FROM academic_project_members WHERE team_id=?').get(team.id)).count);
       if(size>=project.max_team_size)return json(res,409,{error:'This team has reached the maximum size.'});
-      await db.prepare('INSERT INTO academic_project_members(project_id,team_id,user_id) VALUES(?,?,?)').run(itemId,team.id,user.id);
+      await db.prepare('INSERT INTO academic_project_members(project_id,team_id,user_id) VALUES(?,?,?)').run(projectId,team.id,user.id);
       return json(res,201,{team:{id:team.id,name:team.name,inviteCode:team.invite_code},message:'You joined the project.'});
     }
     if (type === 'projects' && itemId && parts[3] === 'submit' && req.method === 'POST') {
