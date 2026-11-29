@@ -31,7 +31,7 @@ export default function Events() {
 
   const toggle = async (id: string) => {
     setBusy(id);
-    try { const r = await fetch(`/api/events/${id}/register`, { method: 'POST', credentials: 'include' }); const v = await readResponse(r); if (!r.ok) throw new Error(v.error || 'Unable to update.'); showToast('success', v.registered ? 'Registered' : 'Registration cancelled'); await load(); }
+    try { const r = await fetch(`/api/events/register?eventId=${encodeURIComponent(id)}`, { method: 'POST', credentials: 'include' }); const v = await readResponse(r); if (!r.ok) throw new Error(v.error || 'Unable to update.'); showToast('success', v.registered ? 'Registered' : 'Registration cancelled'); await load(); }
     catch (e) { showToast('error', e instanceof Error ? e.message : 'Unable to update.'); }
     finally { setBusy(''); }
   };

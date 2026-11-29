@@ -607,17 +607,19 @@ const api = createServer(async (req, res) => {
       if (user.role === 'student') return json(res, 403, { error: 'Not allowed.' });
       return json(res, 200, { participants: await db.prepare("SELECT u.id,u.name,u.email FROM records r JOIN users u ON u.id=r.owner_id WHERE r.kind='event-registrations' AND json_extract(r.payload,'$.eventId')=? ORDER BY u.name").all(itemId) });
     }
-    if (type === 'events' && itemId && parts[3] === 'register' && req.method === 'POST') {
+    if (type === 'events' && ((itemId && parts[3] === 'register') || itemId === 'register') && req.method === 'POST') {
       if (user.role !== 'student') return json(res,403,{error:'Student access required.'});
-      const ev = await db.prepare("SELECT * FROM records WHERE id=? AND kind='events'").get(itemId);
+      const eventId = itemId === 'register' ? String(url.searchParams.get('eventId') || '') : itemId;
+      if (!eventId) return json(res,400,{error:'Choose an event to register for.'});
+      const ev = await db.prepare("SELECT * FROM records WHERE id=? AND kind='events'").get(eventId);
       if (!ev) return json(res,404,{error:'Event not found.'});
-      const mine = await db.prepare("SELECT id FROM records WHERE kind='event-registrations' AND owner_id=? AND json_extract(payload,'$.eventId')=?").get(user.id,itemId);
+      const mine = await db.prepare("SELECT id FROM records WHERE kind='event-registrations' AND owner_id=? AND json_extract(payload,'$.eventId')=?").get(user.id,eventId);
       if (mine) { await db.prepare('DELETE FROM records WHERE id=?').run(mine.id); return json(res,200,{registered:false}); }
       const max = Number(JSON.parse(ev.payload).maxParticipants || 0);
-      const countRow = await db.prepare("SELECT COUNT(*) AS c FROM records WHERE kind='event-registrations' AND json_extract(payload,'$.eventId')=?").get(itemId);
+      const countRow = await db.prepare("SELECT COUNT(*) AS c FROM records WHERE kind='event-registrations' AND json_extract(payload,'$.eventId')=?").get(eventId);
       const count = Number(countRow?.c || 0);
       if (max > 0 && count >= max) return json(res,409,{error:'This event is full.'});
-      await db.prepare("INSERT INTO records(id,kind,owner_id,payload) VALUES(?,?,?,?)").run(id(),'event-registrations',user.id,JSON.stringify({eventId:itemId}));
+      await db.prepare("INSERT INTO records(id,kind,owner_id,payload) VALUES(?,?,?,?)").run(id(),'event-registrations',user.id,JSON.stringify({eventId}));
       return json(res,200,{registered:true});
     }
     if (resources.has(type) && ['GET','POST','PATCH','DELETE'].includes(req.method || '')) {
