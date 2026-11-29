@@ -17,6 +17,7 @@ export default function CourseDetail() {
   const [stu, setStu] = useState<Stu[]>([]);
   const [mats, setMats] = useState<Mat[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     Promise.all([get('/api/courses'), get('/api/assignments'), get(`/api/courses/${id}/students`), get('/api/study-materials')])
@@ -25,11 +26,11 @@ export default function CourseDetail() {
         setAsg((a.items || []).filter((x: Asg) => x.course_id === id));
         setStu(s.students || []);
         setMats((m.items || []).filter((x: Mat) => x.courseId === id));
-      }).catch(() => setCourse(null)).finally(() => setLoading(false));
+      }).catch((reason) => setError(reason instanceof Error ? reason.message : 'Unable to load course details.')).finally(() => setLoading(false));
   }, [id]);
 
   if (loading) return <div className="cs"><p className="cs-muted">Loading...</p></div>;
-  if (!course) return <div className="cs"><p className="cs-note">Course not found, or not assigned to you.</p><Link to="/professor/courses" className="cs-back"><ArrowLeft size={15} /> Back to courses</Link></div>;
+  if (!course) return <div className="cs"><p className="cs-note">{error || 'Course not found, or not assigned to you.'}</p><Link to="/professor/courses" className="cs-back"><ArrowLeft size={15} /> Back to courses</Link></div>;
 
   return (
     <div className="cs">

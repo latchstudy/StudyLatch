@@ -520,7 +520,7 @@ const api = createServer(async (req, res) => {
     if (type === 'courses' && itemId && parts[3] === 'students' && req.method === 'GET') {
       const course = await db.prepare('SELECT * FROM courses WHERE id=?').get(itemId);
       if (!course) return json(res, 404, { error: 'Course not found.' });
-      if (user.role === 'student' || (user.role === 'professor' && course.professor_id !== user.id)) return json(res, 403, { error: 'You cannot view this course roster.' });
+      if (user.role === 'student') return json(res, 403, { error: 'You cannot view this course roster.' });
       return json(res, 200, { students: await db.prepare('SELECT u.id,u.name,u.email,sp.student_number AS studentNumber FROM enrollments e JOIN users u ON u.id=e.student_id LEFT JOIN student_profiles sp ON sp.user_id=u.id WHERE e.course_id=? ORDER BY u.name').all(itemId) });
     }
     if (type === 'courses' && req.method === 'GET') {
@@ -591,7 +591,12 @@ const api = createServer(async (req, res) => {
     if(type==='exams'&&itemId&&['PATCH','DELETE'].includes(req.method||'')){
       const existing=await db.prepare('SELECT * FROM exams WHERE id=?').get(itemId);if(!existing)return json(res,404,{error:'Exam not found.'});if(user.role==='student'||(user.role==='professor'&&!await db.prepare('SELECT 1 FROM courses WHERE id=? AND professor_id=?').get(existing.course_id,user.id)))return json(res,403,{error:'You cannot manage this exam.'});if(req.method==='DELETE'){await db.prepare('DELETE FROM exams WHERE id=?').run(itemId);return json(res,200,{ok:true});}const input=await body(req);const merged={title:String(input.title??existing.title).trim(),startsAt:String(input.startsAt??existing.starts_at),room:String(input.room??existing.room)};if(!merged.title||!merged.startsAt)return json(res,400,{error:'Title and start time are required.'});await db.prepare('UPDATE exams SET title=?,starts_at=?,room=? WHERE id=?').run(merged.title,merged.startsAt,merged.room,itemId);return json(res,200,{item:await db.prepare('SELECT * FROM exams WHERE id=?').get(itemId)});
     }
-    if (type === 'notices' && req.method === 'GET') return json(res,200,{items:await db.prepare('SELECT * FROM notices ORDER BY datetime(published_at) DESC').all()});
+    if (type === 'notices' && req.method === 'GET') {
+      const rows = user.role === 'professor'
+        ? await db.prepare('SELECT * FROM notices WHERE created_by=? ORDER BY datetime(published_at) DESC').all(user.id)
+        : await db.prepare('SELECT * FROM notices ORDER BY datetime(published_at) DESC').all();
+      return json(res,200,{items:rows});
+    }
     if (type === 'notices' && req.method === 'POST') {
       if(!canManage)return json(res,403,{error:'Professor or administrator access required.'}); const input=await body(req); if(!String(input.title||'').trim()||!String(input.content||'').trim())return json(res,400,{error:'Title and message are required.'}); const newId=id(); await db.prepare('INSERT INTO notices(id,title,content,created_by) VALUES(?,?,?,?)').run(newId,String(input.title).trim(),String(input.content).trim(),user.id); return json(res,201,{item:await db.prepare('SELECT * FROM notices WHERE id=?').get(newId)});
     }
@@ -629,6 +634,15 @@ const api = createServer(async (req, res) => {
         return json(res,200,{items});
       }
       const existing=itemId?await db.prepare('SELECT * FROM records WHERE id=? AND kind=?').get(itemId,type):null;
+      if (req.method === 'PATCH') {
+        if (!existing) return json(res,404,{error:'Record not found.'});
+        if (!canManage || (user.role === 'professor' && existing.owner_id !== user.id && !await db.prepare('SELECT 1 FROM courses WHERE id=? AND professor_id=?').get(existing.course_id,user.id))) return json(res,403,{error:'You cannot manage this record.'});
+        const input=await body(req); const merged={...JSON.parse(existing.payload),...input};
+        if(type==='events' && input.maxParticipants !== undefined && (!Number.isInteger(Number(input.maxParticipants)) || Number(input.maxParticipants)<0)) return json(res,400,{error:'Maximum participants must be zero or a positive whole number.'});
+        if(type==='study-materials' && input.courseId && user.role==='professor' && !await db.prepare('SELECT 1 FROM courses WHERE id=? AND professor_id=?').get(input.courseId,user.id)) return json(res,403,{error:'You can only manage materials for your courses.'});
+        await db.prepare('UPDATE records SET course_id=?,payload=? WHERE id=?').run(merged.courseId||existing.course_id,JSON.stringify(merged),itemId);
+        return json(res,200,{item:{id:itemId,...merged,ownerId:existing.owner_id,courseId:merged.courseId||existing.course_id}});
+      }
       if(req.method==='POST') {
         if(type==='submissions' ? user.role!=='student' : !canManage) return json(res,403,{error:'You do not have permission to create this record.'});
         const input=await body(req);

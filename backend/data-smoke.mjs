@@ -24,6 +24,14 @@ try{
   const createProfessor=await send('users',{method:'POST',cookie:admin.cookie,payload:{name:'Test Professor',email:'professor@example.test',password:'ProfessorPass123',role:'professor',status:'active'}});assert.equal(createProfessor.status,201);const professor=(await createProfessor.json()).user;
   assert.equal((await send(`courses/${course.id}`,{method:'PATCH',cookie:admin.cookie,payload:{professorId:professor.id}})).status,200);
   const professorSession=await session('professor@example.test','ProfessorPass123');
+  const professorRoster=await send(`courses/${course.id}/students`,{cookie:professorSession.cookie});assert.equal(professorRoster.status,200);assert.equal((await professorRoster.json()).students.length,1);
+  const professorNotice=await send('notices',{method:'POST',cookie:professorSession.cookie,payload:{title:'Professor notice',content:'An update for my students.'}});assert.equal(professorNotice.status,201);const noticeId=(await professorNotice.json()).item.id;
+  assert.equal((await send(`notices/${noticeId}`,{method:'PATCH',cookie:professorSession.cookie,payload:{title:'Updated professor notice'}})).status,200);
+  const material=await send('study-materials',{method:'POST',cookie:professorSession.cookie,payload:{courseId:course.id,title:'Lecture notes',description:'First lesson',fileType:'pdf',fileUrl:'https://example.test/notes'}});assert.equal(material.status,201);const materialId=(await material.json()).item.id;
+  assert.equal((await send(`study-materials/${materialId}`,{method:'PATCH',cookie:professorSession.cookie,payload:{title:'Updated notes'}})).status,200);
+  const event=await send('events',{method:'POST',cookie:professorSession.cookie,payload:{title:'Campus run',description:'Join the campus running event.',eventType:'sports',date:'2027-12-01',time:'10:00',venue:'Campus'}});assert.equal(event.status,201);const eventId=(await event.json()).item.id;
+  assert.equal((await send(`events/${eventId}`,{method:'PATCH',cookie:professorSession.cookie,payload:{title:'Campus fun run'}})).status,200);
+  assert.equal((await send('events',{cookie:studentSession})).status,200);
   const projectCreated=await send('projects',{method:'POST',cookie:professorSession.cookie,payload:{title:'Campus prototype studio',description:'Create a small prototype that improves one campus experience.',requirements:'Share a working link and explain your design choices.',dueAt:new Date(Date.now()+86400000).toISOString(),maxTeamSize:2}});assert.equal(projectCreated.status,201);const project=(await projectCreated.json()).item;
   const studentProjects=await (await send('projects',{cookie:studentSession})).json();assert.equal(studentProjects.items.find((item)=>item.id===project.id).joined,false);
   const joined=await send(`projects/${project.id}/join`,{method:'POST',cookie:studentSession,payload:{teamName:'Prototype team'}});assert.equal(joined.status,201);const team=(await joined.json()).team;assert.ok(team.inviteCode);

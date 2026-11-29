@@ -31,6 +31,7 @@ export default function Events() {
   const [items, setItems] = useState<Ev[]>([]);
   const [search, setSearch] = useState('');
   const [open, setOpen] = useState(false);
+  const [editItem, setEditItem] = useState<Ev | null>(null);
   const [form, setForm] = useState(empty);
   const [toDelete, setToDelete] = useState<string | null>(null);
   const [people, setPeople] = useState<{ title: string; list: { id: string; name: string; email: string }[] } | null>(null);
@@ -43,12 +44,14 @@ export default function Events() {
   useEffect(() => { load(); }, [load]);
 
   const filtered = useMemo(() => items.filter((e) => e.title.toLowerCase().includes(search.toLowerCase())), [items, search]);
+  const edit = (event: Ev) => { setEditItem(event); setForm({ title: event.title, description: event.description || '', eventType: event.eventType || 'sports', date: event.date || '', time: event.time || '', venue: event.venue || '', maxParticipants: event.maxParticipants ? String(event.maxParticipants) : '' }); setOpen(true); };
 
   const save = async (ev?: React.FormEvent) => {
     ev?.preventDefault();
     try {
-      await api('/api/events', { method: 'POST', body: JSON.stringify({ ...form, maxParticipants: form.maxParticipants ? Number(form.maxParticipants) : 0 }) });
-      showToast('success', 'Event created'); setOpen(false); load();
+      const payload = { ...form, maxParticipants: form.maxParticipants ? Number(form.maxParticipants) : 0 };
+      await api(editItem ? `/api/events/${editItem.id}` : '/api/events', { method: editItem ? 'PATCH' : 'POST', body: JSON.stringify(payload) });
+      showToast('success', editItem ? 'Event updated' : 'Event created'); setOpen(false); setEditItem(null); load();
     } catch (err) { showToast('error', err instanceof Error ? err.message : 'Unable to save.'); }
   };
   const remove = async () => {
@@ -64,17 +67,17 @@ export default function Events() {
     { key: 'time', label: 'Time' },
     { key: 'venue', label: 'Venue' },
     { key: 'registeredCount', label: 'Registered', render: (e: Ev) => <button onClick={() => showParticipants(e)} className="text-[#047857] underline text-sm">{e.registeredCount} - View</button> },
-    { key: 'id', label: 'Actions', render: (e: Ev) => e.ownerId === user?.id ? <button onClick={() => setToDelete(e.id)} className="text-rose-600 hover:underline text-sm">Delete</button> : <span className="text-xs text-gray-400">Posted by others</span> },
+    { key: 'id', label: 'Actions', render: (e: Ev) => e.ownerId === user?.id ? <div className="flex gap-2"><button onClick={() => edit(e)} className="text-[#047857] hover:underline text-sm">Edit</button><button onClick={() => setToDelete(e.id)} className="text-rose-600 hover:underline text-sm">Delete</button></div> : <span className="text-xs text-gray-400">Posted by others</span> },
   ];
 
   return (
     <div className="space-y-6">
       <ToastContainer toasts={toasts} onRemove={removeToast} />
       <CBanner title="Sports & Events" text="Create events and see who registered." kicker="Campus life" />
-      <PageHeader title="Sports & Events" actions={<Button onClick={() => { setForm(empty); setOpen(true); }} icon={<Plus className="h-4 w-4" />}>Create Event</Button>} />
+      <PageHeader title="Sports & Events" actions={<Button onClick={() => { setEditItem(null); setForm(empty); setOpen(true); }} icon={<Plus className="h-4 w-4" />}>Create Event</Button>} />
       <SearchBar value={search} onChange={setSearch} placeholder="Search events..." />
       <DataTable columns={columns} data={filtered} keyField="id" emptyMessage="No events yet." />
-      <FormModal isOpen={open} onClose={() => setOpen(false)} title="Create Event" onSubmit={save}>
+      <FormModal isOpen={open} onClose={() => { setOpen(false); setEditItem(null); }} title={editItem ? 'Edit Event' : 'Create Event'} onSubmit={save}>
         <div className="space-y-4">
           <FormInput label="Title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required />
           <FormTextArea label="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />

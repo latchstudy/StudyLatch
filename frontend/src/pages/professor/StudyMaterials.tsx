@@ -32,6 +32,7 @@ export default function StudyMaterials() {
   const [items, setItems] = useState<Mat[]>([]);
   const [search, setSearch] = useState('');
   const [open, setOpen] = useState(false);
+  const [editItem, setEditItem] = useState<Mat | null>(null);
   const [form, setForm] = useState(empty);
   const [toDelete, setToDelete] = useState<string | null>(null);
 
@@ -47,13 +48,14 @@ export default function StudyMaterials() {
 
   const filtered = useMemo(() => items.filter((m) => m.title.toLowerCase().includes(search.toLowerCase())), [items, search]);
   const options = courses.map((c) => ({ value: c.id, label: `${c.code} - ${c.name}` }));
+  const edit = (item: Mat) => { setEditItem(item); setForm({ title: item.title, description: item.description || '', courseId: item.courseId, fileType: item.fileType || 'link', fileUrl: item.fileUrl }); setOpen(true); };
 
   const save = async (e?: React.FormEvent) => {
     e?.preventDefault();
     try { new URL(form.fileUrl); } catch { showToast('error', 'Enter a valid link starting with https://'); return; }
     try {
-      await api('/api/study-materials', { method: 'POST', body: JSON.stringify({ ...form, uploadedAt: new Date().toISOString() }) });
-      showToast('success', 'Material added'); setOpen(false); load();
+      await api(editItem ? `/api/study-materials/${editItem.id}` : '/api/study-materials', { method: editItem ? 'PATCH' : 'POST', body: JSON.stringify({ ...form, uploadedAt: editItem?.uploadedAt || new Date().toISOString() }) });
+      showToast('success', editItem ? 'Material updated' : 'Material added'); setOpen(false); setEditItem(null); load();
     } catch (err) { showToast('error', err instanceof Error ? err.message : 'Unable to save.'); }
   };
   const remove = async () => {
@@ -67,17 +69,17 @@ export default function StudyMaterials() {
     { key: 'courseName', label: 'Course' },
     { key: 'fileType', label: 'Type', render: (m: Mat) => <span className="uppercase">{m.fileType}</span> },
     { key: 'uploadedAt', label: 'Added', render: (m: Mat) => m.uploadedAt ? formatDate(m.uploadedAt) : '-' },
-    { key: 'id', label: 'Actions', render: (m: Mat) => <button onClick={() => setToDelete(m.id)} className="text-rose-600 hover:underline text-sm">Delete</button> },
+    { key: 'id', label: 'Actions', render: (m: Mat) => <div className="flex gap-2"><button onClick={() => edit(m)} className="text-[#047857] hover:underline text-sm">Edit</button><button onClick={() => setToDelete(m.id)} className="text-rose-600 hover:underline text-sm">Delete</button></div> },
   ];
 
   return (
     <div className="space-y-6">
       <ToastContainer toasts={toasts} onRemove={removeToast} />
       <CBanner title="Study Materials" text="Share notes, slides and links with your students." kicker="Resources" />
-      <PageHeader title="Study Materials" actions={<Button onClick={() => { setForm({ ...empty, courseId: courses[0]?.id || '' }); setOpen(true); }} icon={<Plus className="h-4 w-4" />}>Add Material</Button>} />
+      <PageHeader title="Study Materials" actions={<Button onClick={() => { setEditItem(null); setForm({ ...empty, courseId: courses[0]?.id || '' }); setOpen(true); }} icon={<Plus className="h-4 w-4" />}>Add Material</Button>} />
       <SearchBar value={search} onChange={setSearch} placeholder="Search materials..." />
       <DataTable columns={columns} data={filtered} keyField="id" emptyMessage="No materials yet." />
-      <FormModal isOpen={open} onClose={() => setOpen(false)} title="Add Material" onSubmit={save}>
+      <FormModal isOpen={open} onClose={() => { setOpen(false); setEditItem(null); }} title={editItem ? 'Edit Material' : 'Add Material'} onSubmit={save}>
         <div className="space-y-4">
           <FormInput label="Title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required />
           <FormTextArea label="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
