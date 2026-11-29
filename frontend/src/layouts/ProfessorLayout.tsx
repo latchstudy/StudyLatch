@@ -14,7 +14,7 @@ const professorNavItems = [
   { label: 'Study Materials', path: '/professor/study-materials', icon: 'FolderOpen' },
   { label: 'Sports & Events', path: '/professor/events', icon: 'Trophy' },
   { label: 'Results', path: '/professor/results', icon: 'BarChart3' },
-  { label: 'Profile', path: '/people', icon: 'Users' },
+  { label: 'People', path: '/people', icon: 'Users' },
   { label: 'My Profile', path: '/professor/profile', icon: 'User' },
 ];
 
@@ -38,6 +38,7 @@ export default function ProfessorLayout() {
     </div>
   );
 }
+
 
 
 

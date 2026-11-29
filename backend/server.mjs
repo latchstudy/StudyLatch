@@ -492,10 +492,29 @@ const api = createServer(async (req, res) => {
       if(!update.changes)return json(res,404,{error:'Submission not found.'});return json(res,200,{ok:true});
     }
     if (type === 'projects' && itemId && req.method === 'PATCH') {
-      const project=await db.prepare('SELECT * FROM academic_projects WHERE id=?').get(itemId);if(!project)return json(res,404,{error:'Project brief not found.'});
-      if(user.role!=='admin'&&(user.role!=='professor'||project.created_by!==user.id))return json(res,403,{error:'You cannot manage this project brief.'});
-      const input=await body(req);const status=String(input.status||'');if(!['open','closed','completed'].includes(status))return json(res,400,{error:'Choose open, closed, or completed.'});
-      await db.prepare('UPDATE academic_projects SET status=? WHERE id=?').run(status,itemId);return json(res,200,{item:await db.prepare('SELECT * FROM academic_projects WHERE id=?').get(itemId)});
+      const project = await db.prepare('SELECT * FROM academic_projects WHERE id=?').get(itemId);
+      if (!project) return json(res,404,{error:'Project brief not found.'});
+      if (user.role !== 'admin' && (user.role !== 'professor' || project.created_by !== user.id)) return json(res,403,{error:'You cannot manage this project brief.'});
+
+      const input = await body(req);
+      const status = String(input.status ?? project.status);
+      if (!['open','closed','completed'].includes(status)) return json(res,400,{error:'Choose open, closed, or completed.'});
+
+      const title = String(input.title ?? project.title).trim();
+      const description = String(input.description ?? project.description).trim();
+      const requirements = String(input.requirements ?? project.requirements ?? '').trim();
+      const dueAt = String(input.dueAt ?? project.due_at);
+      const maxTeamSize = Number(input.maxTeamSize ?? project.max_team_size);
+      const dueDate = new Date(dueAt);
+
+      if (title.length < 3 || title.length > 160 || description.length < 10 || description.length > 5000 || requirements.length > 5000 || Number.isNaN(dueDate.getTime()) || (input.dueAt !== undefined && dueDate.getTime() <= Date.now()) || !Number.isInteger(maxTeamSize) || maxTeamSize < 1 || maxTeamSize > 10) {
+        return json(res,400,{error:'Enter a valid title, project brief, future deadline, and team size from 1 to 10.'});
+      }
+
+      await db.prepare('UPDATE academic_projects SET title=?,description=?,requirements=?,due_at=?,max_team_size=?,status=? WHERE id=?')
+        .run(title,description,requirements,dueAt,maxTeamSize,status,itemId);
+
+      return json(res,200,{item:await db.prepare('SELECT * FROM academic_projects WHERE id=?').get(itemId)});
     }    const canManage = roles('admin','professor')(user);
     const courseData = async (table) => await db.prepare(`SELECT * FROM ${table} ORDER BY created_at DESC`).all();
     if (type === 'courses' && itemId && parts[3] === 'students' && req.method === 'GET') {
@@ -643,6 +662,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const server=api.listen(port,host,()=>console.log(`Study Latch API listening on http://${host}:${port}`));
   for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>server.close(()=>{db.close();process.exit(0);}));
 }
+
+
 
 
 

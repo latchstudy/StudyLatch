@@ -92,6 +92,23 @@ function ProtectedRoute({
   return <>{children}</>;
 }
 
+function PeopleRouteLayout() {
+  const { isAuthenticated, role, isLoading } = useAuth();
+
+  if (isLoading) {
+    return <div className="min-h-screen grid place-items-center text-[#047857]">Loading your workspace…</div>;
+  }
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (role === 'student') return <StudentLayout />;
+  if (role === 'professor') return <ProfessorLayout />;
+  if (role === 'admin') return <AdminLayout />;
+
+  return <Navigate to="/login" replace />;
+}
 /* ============================================================
    App Routes
    ============================================================ */
@@ -102,6 +119,11 @@ export default function AppRoutes() {
   return (
     <Suspense fallback={<div className="min-h-screen grid place-items-center text-[#047857]">Loading your pageâ€¦</div>}>
     <Routes>
+      {/* Shared People routes */}
+      <Route element={<PeopleRouteLayout />}>
+        <Route path="/people" element={<PeopleDirectory />} />
+        <Route path="/people/:id" element={<PeopleProfile />} />
+      </Route>
 
       {/* ======================================================
           Public routes
@@ -156,9 +178,6 @@ export default function AppRoutes() {
           </ProtectedRoute>
         }
       >
-
-        <Route path="/people" element={<PeopleDirectory />} />
-        <Route path="/people/:id" element={<PeopleProfile />} />
 
         <Route
           path="/student/dashboard"
@@ -243,9 +262,6 @@ export default function AppRoutes() {
         }
       >
 
-        <Route path="/people" element={<PeopleDirectory />} />
-        <Route path="/people/:id" element={<PeopleProfile />} />
-
         <Route
           path="/professor/dashboard"
           element={<ProfessorDashboard />}
@@ -325,9 +341,6 @@ export default function AppRoutes() {
         }
       >
 
-        <Route path="/people" element={<PeopleDirectory />} />
-        <Route path="/people/:id" element={<PeopleProfile />} />
-
         <Route
           path="/admin/dashboard"
           element={<AdminDashboard />}
@@ -390,6 +403,7 @@ export default function AppRoutes() {
     </Suspense>
   );
 }
+
 
 
 

@@ -10,7 +10,7 @@ const adminNavItems = [
   { label: 'Students', path: '/admin/students', icon: 'GraduationCap' },
   { label: 'Professors', path: '/admin/professors', icon: 'UserCog' },
   { label: 'Courses', path: '/admin/courses', icon: 'BookOpen' },
-  { label: 'Profile', path: '/people', icon: 'Users' },
+  { label: 'People', path: '/people', icon: 'Users' },
   { label: 'Settings', path: '/admin/settings', icon: 'Settings' },
 ];
 
@@ -34,6 +34,7 @@ export default function AdminLayout() {
     </div>
   );
 }
+
 
 
 
