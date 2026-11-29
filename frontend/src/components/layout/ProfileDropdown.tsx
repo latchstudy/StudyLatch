@@ -29,14 +29,14 @@ export default function ProfileDropdown() {
 
   if (!user) return null;
   const profilePath = role === 'admin' ? '/admin/settings' : `/${role}/profile`;
-  const Avatar = ({ size }: { size: number }) => avatar
+  const renderAvatar = (size: number) => avatar
     ? <img src={avatar} alt="" style={{ width: size, height: size }} className="pd-img" />
     : <span className="pd-initials" style={{ width: size, height: size, fontSize: size * 0.38 }}>{getInitials(user.name)}</span>;
 
   return (
     <div className="relative" ref={dropdownRef}>
       <button onClick={() => setIsOpen(!isOpen)} className="pd-btn" aria-label="Account menu">
-        <Avatar size={38} />
+        {renderAvatar(38)}
         <span className="pd-name">{user.name}</span>
         <ChevronDown size={16} className="pd-chev" />
       </button>
@@ -44,12 +44,12 @@ export default function ProfileDropdown() {
       {isOpen && (
         <div className="pd-menu">
           <div className="pd-head">
-            <Avatar size={48} />
+            {renderAvatar(48)}
             <div><strong>{user.name}</strong><small>{user.email}</small><em>{role}</em></div>
           </div>
           <button onClick={() => { navigate(profilePath); setIsOpen(false); }} className="pd-item"><User size={16} /> My profile</button>
           {role === 'admin' && <button onClick={() => { navigate('/admin/settings'); setIsOpen(false); }} className="pd-item"><Settings size={16} /> Settings</button>}
-          <button onClick={() => { logout(); navigate('/login'); setIsOpen(false); }} className="pd-item pd-out"><LogOut size={16} /> Log out</button>
+          <button onClick={async () => { await logout(); navigate('/login'); setIsOpen(false); }} className="pd-item pd-out"><LogOut size={16} /> Log out</button>
         </div>
       )}
     </div>
