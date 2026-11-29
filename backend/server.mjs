@@ -559,16 +559,6 @@ const api = createServer(async (req, res) => {
       await db.prepare('DELETE FROM enrollments WHERE course_id=? AND student_id=?').run(url.searchParams.get('courseId') || '', url.searchParams.get('studentId') || '');
       return json(res, 200, { ok: true });
     }
-    if (type === 'enrollments' && req.method === 'GET') {
-      if (!roles('admin')(user)) return json(res, 403, { error: 'Administrator access required.' });
-      const courseId = url.searchParams.get('courseId') || '';
-      return json(res, 200, { studentIds: (await db.prepare('SELECT student_id FROM enrollments WHERE course_id=?').all(courseId)).map((row) => row.student_id) });
-    }
-    if (type === 'enrollments' && req.method === 'DELETE') {
-      if (!roles('admin')(user)) return json(res, 403, { error: 'Administrator access required.' });
-      await db.prepare('DELETE FROM enrollments WHERE course_id=? AND student_id=?').run(url.searchParams.get('courseId') || '', url.searchParams.get('studentId') || '');
-      return json(res, 200, { ok: true });
-    }
     if (type === 'enrollments' && req.method === 'POST') {
       if (!roles('admin')(user)) return json(res, 403, { error: 'Administrator access required.' });
       const input = await body(req); if (!await db.prepare('SELECT 1 FROM users WHERE id=? AND role=\'student\'').get(input.studentId)) return json(res, 400, { error: 'Student not found.' });
