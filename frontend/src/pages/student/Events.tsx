@@ -36,7 +36,7 @@ export default function Events() {
     finally { setBusy(''); }
   };
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = new Date().toLocaleDateString('en-CA');
   const shown = useMemo(() => items.filter((e) => e.title.toLowerCase().includes(q.toLowerCase()) && (type === 'all' || e.eventType === type)), [items, q, type]);
   const types = ['all', 'sports', 'cultural', 'academic', 'workshop', 'seminar'];
 

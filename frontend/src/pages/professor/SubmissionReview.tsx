@@ -48,7 +48,7 @@ export default function SubmissionReview() {
 
   const save = async () => {
     const n = Number(grade);
-    if (grade === '' || !Number.isFinite(n) || n < 0) { showToast('error', 'Enter a valid grade.'); return; }
+    if (grade === '' || !Number.isFinite(n) || n < 0 || n > 100) { showToast('error', 'Enter a grade from 0 to 100.'); return; }
     setBusy(true);
     try {
       await api(`/api/submissions/${id}`, { method: 'PATCH', body: JSON.stringify({ grade: n, feedback, status: 'graded' }) });

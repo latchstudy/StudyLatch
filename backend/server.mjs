@@ -629,6 +629,19 @@ const api = createServer(async (req, res) => {
       await db.prepare("INSERT INTO records(id,kind,owner_id,payload) VALUES(?,?,?,?)").run(id(),'event-registrations',user.id,JSON.stringify({eventId}));
       return json(res,200,{registered:true});
     }
+    if (type === 'submissions' && itemId && req.method === 'PATCH' && user.role !== 'student') {
+      if (!canManage) return json(res,403,{error:'Professor or administrator access required.'});
+      const existing = await db.prepare("SELECT r.*,a.course_id AS assignment_course_id FROM records r LEFT JOIN assignments a ON a.id=json_extract(r.payload,'$.assignmentId') WHERE r.id=? AND r.kind='submissions'").get(itemId);
+      if (!existing) return json(res,404,{error:'Submission not found.'});
+      const courseId = existing.assignment_course_id || existing.course_id;
+      if (user.role === 'professor' && (!courseId || !await db.prepare('SELECT 1 FROM courses WHERE id=? AND professor_id=?').get(courseId,user.id))) return json(res,403,{error:'You can only grade submissions for your courses.'});
+      const input = await body(req);
+      const grade = Number(input.grade);
+      if (input.grade === '' || !Number.isFinite(grade) || grade < 0 || grade > 100) return json(res,400,{error:'Enter a grade from 0 to 100.'});
+      const merged = {...JSON.parse(existing.payload),grade,feedback:String(input.feedback ?? ''),status:'graded',gradedAt:new Date().toISOString()};
+      await db.prepare('UPDATE records SET course_id=?,payload=? WHERE id=?').run(courseId,JSON.stringify(merged),itemId);
+      return json(res,200,{item:{id:itemId,...merged,ownerId:existing.owner_id,courseId}});
+    }
     if (resources.has(type) && ['GET','POST','PATCH','DELETE'].includes(req.method || '')) {
       if (req.method === 'GET') {
         const rows = user.role === 'admin' ? await db.prepare('SELECT * FROM records WHERE kind=? ORDER BY created_at DESC').all(type) : user.role==='professor' ? await db.prepare('SELECT * FROM records WHERE kind=? AND (owner_id=? OR course_id IN (SELECT id FROM courses WHERE professor_id=?)) ORDER BY created_at DESC').all(type,user.id,user.id) : type==='study-materials' ? await db.prepare('SELECT * FROM records WHERE kind=? AND course_id IN (SELECT course_id FROM enrollments WHERE student_id=?) ORDER BY created_at DESC').all(type,user.id) : await db.prepare('SELECT * FROM records WHERE kind=? AND (owner_id=? OR owner_id IS NULL) ORDER BY created_at DESC').all(type,user.id);
